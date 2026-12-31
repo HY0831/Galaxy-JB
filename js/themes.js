@@ -12,7 +12,7 @@
 export const THEMES = {
   everyday: {
     name: { en: "Everyday", ms: "Hari biasa", zh: "平日" },
-    greeting: { en: "Good evening from Galaxy", ms: "Selamat datang ke Galaxy", zh: "欢迎来到 Galaxy" },
+    greeting: { en: "Welcome to Galaxy", ms: "Selamat datang ke Galaxy", zh: "欢迎来到 Galaxy" },
     wish: { en: "The whole street is lit. Come on in.", ms: "Seluruh jalan sudah terang. Jemput masuk.", zh: "整条街都亮了，欢迎光临。" },
     lamp: "bulb", sky: "spiral", effect: "drift", music: "calm",
     colors: { sky1: "#12324a", sky2: "#2f6d80", sky3: "#f5b78a", page: "#ecf4f5", ink: "#0f2836", accent: "#0f5c6e", glow: "#ffd58a", wall1: "#dfeceb", wall2: "#f2c3a0", wall3: "#8fb9bd", trim: "#1c4a5c" }
