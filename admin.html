@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Galaxy admin</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;650&family=Tilt+Warp&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/admin.css" />
+  </head>
+  <body>
+    <main id="gate" class="gate" hidden>
+      <h1>Galaxy admin</h1>
+      <form id="login">
+        <label for="email">Email</label><input id="email" type="email" autocomplete="username" required />
+        <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required />
+        <button class="btn">Sign in</button>
+        <button class="text" type="button" id="forgot">Forgot password</button>
+      </form>
+      <form id="newpass" hidden>
+        <label for="password2">New password, 10 characters or more</label><input id="password2" type="password" autocomplete="new-password" minlength="10" required />
+        <button class="btn">Save password</button>
+      </form>
+      <p class="msg" id="gateMsg" role="alert"></p>
+      <a href="./index.html">Back to the website</a>
+    </main>
+
+    <div id="app" hidden>
+      <header class="bar">
+        <strong>Galaxy admin</strong>
+        <nav aria-label="Admin sections"><a href="#products">Products</a><a href="#festivals">Festivals</a><a href="#shop">Shop details</a></nav>
+        <span class="side"><a id="view" href="./index.html">View website</a><button class="text" id="logout" type="button">Sign out</button></span>
+      </header>
+      <p class="toast" id="toast" role="status"></p>
+
+      <main>
+        <section id="tab-products">
+          <div class="head"><h1>Products</h1><button class="btn" id="add" type="button">Add product</button></div>
+          <p class="sub">The website shows products in this order.</p>
+          <ul id="list"></ul>
+        </section>
+
+        <section id="tab-festivals" hidden>
+          <h1>Festivals</h1>
+          <p class="sub" id="nowShowing"></p>
+          <form id="themes"><fieldset><legend>Website design</legend><div id="themeGrid"></div></fieldset></form>
+          <form id="dates"><h2>Festival dates</h2>
+            <p class="sub">Automatic uses these dates. Moon-based dates move every year, so check them against the official announcement and add the next one here.</p>
+            <div id="dateGrid"></div><button class="btn">Save dates</button></form>
+        </section>
+
+        <section id="tab-shop" hidden>
+          <h1>Shop details</h1>
+          <form id="shop"><label for="whatsapp">WhatsApp number, starting with the country code</label>
+            <input id="whatsapp" inputmode="numeric" autocomplete="tel" required /><p class="msg" id="waMsg" role="alert"></p>
+            <button class="btn">Save number</button></form>
+          <h2>Music</h2>
+          <p class="sub">Visitors press a button to hear music. The site has its own festive tunes. To play a recording instead, upload an MP3 or M4A that you have a licence to use on a public website.</p>
+          <p id="musicNow"></p>
+          <div class="row"><label class="btn line" for="musicFile">Upload recording</label><input class="file" id="musicFile" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" /><button class="text danger" id="musicOff" type="button">Remove recording</button></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="editor" aria-labelledby="editTitle">
+      <form id="product">
+        <h2 id="editTitle">Add product</h2>
+        <div class="cols">
+          <div class="photo"><div id="preview">No photo yet</div>
+            <label class="btn line" for="photo">Choose photo</label><input class="file" id="photo" type="file" accept="image/*" /></div>
+          <div>
+            <label for="p-name">Name</label><input id="p-name" name="name" maxlength="120" required />
+            <label for="p-description">Details</label><textarea id="p-description" name="description" rows="5" maxlength="2000"></textarea>
+            <label class="check"><input type="checkbox" id="p-visible" name="visible" checked /> Show on the website</label>
+          </div>
+        </div>
+        <details><summary>Add Malay and Chinese text (optional)</summary>
+          <div class="cols">
+            <div><label for="p-name_ms">Name in Malay</label><input id="p-name_ms" name="name_ms" maxlength="120" lang="ms" /><label for="p-description_ms">Details in Malay</label><textarea id="p-description_ms" name="description_ms" rows="4" maxlength="2000" lang="ms"></textarea></div>
+            <div><label for="p-name_zh">Name in Chinese</label><input id="p-name_zh" name="name_zh" maxlength="120" lang="zh" /><label for="p-description_zh">Details in Chinese</label><textarea id="p-description_zh" name="description_zh" rows="4" maxlength="2000" lang="zh"></textarea></div>
+          </div></details>
+        <p class="msg" id="editMsg" role="alert"></p>
+        <div class="row"><button class="btn" id="saveProduct">Save product</button><button class="text" type="button" id="cancel">Cancel</button></div>
+      </form>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="confirmText"><p id="confirmText"></p><div class="row"><button class="btn red" id="yes" type="button">Delete product</button><button class="text" id="no" type="button">Keep it</button></div></dialog>
+
+    <script src="./vendor/supabase.js"></script>
+    <script type="module" src="./js/admin.js"></script>
+  </body>
+</html>
