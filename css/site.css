@@ -62,14 +62,21 @@ button{cursor:pointer}
 
 .shop{padding:clamp(56px,8vw,104px) var(--gut);max-width:1400px;margin:auto}
 h2{font-size:clamp(32px,4vw,52px);line-height:1.08}
-.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:48px 28px;margin-top:36px}
-.item{display:flex;flex-direction:column}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.arrows{display:flex;gap:10px;flex:none}
+.arrows button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:2px solid var(--accent);border-radius:10px;background:none;color:var(--accent)}
+.arrows button:hover{background:var(--accent);color:#fff}
+.arrows button[aria-disabled=true]{opacity:.35;background:none;color:var(--accent);cursor:default}
+.arrows svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+/* One sideways row. The next card always peeks in, so it is clear there is more. */
+.grid{list-style:none;display:flex;gap:28px;margin:36px calc(var(--gut)*-1) 0;padding:6px var(--gut) 18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:var(--gut);scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+.item{display:flex;flex-direction:column;flex:0 0 clamp(270px,27vw,340px);scroll-snap-align:start}
 .open{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
 .pic{display:block;overflow:hidden;aspect-ratio:4/5;border-radius:140px 140px 6px 6px;background:var(--wall1);border:5px solid var(--trim)}
 .pic img,.pic svg{display:block;width:100%;height:100%;object-fit:cover}
 .open h3{margin-top:18px;font-size:25px;line-height:1.15;overflow-wrap:anywhere}
 .open:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.item p{margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.item p{margin-top:6px;white-space:pre-line;overflow-wrap:anywhere}
 .item>a{margin-top:auto;padding:12px 0;min-height:44px;align-self:flex-start;color:var(--accent);font-weight:650;text-underline-offset:4px}
 .wait .pic{border-color:transparent;opacity:.6}
 .notice{margin-top:28px;max-width:38ch;font-size:21px}
@@ -109,9 +116,9 @@ dialog::backdrop{background:color-mix(in srgb,var(--sky1) 80%,transparent)}
   .hello h1{font-size:clamp(38px,11.5vw,50px)}
   .hello p{margin-top:12px;font-size:19px}.actions{margin-top:20px;gap:10px}.actions .btn{flex:1 1 auto;padding:10px 12px}
   .street{grid-template-columns:repeat(3,1fr)}.house:nth-child(n+4){display:none}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 14px}
+  .grid{gap:16px;margin-top:24px}.item{flex-basis:min(76vw,300px)}
   .pic{border-width:4px;border-radius:90px 90px 6px 6px}.open h3{font-size:20px;margin-top:12px}
-  .item p{font-size:16px;-webkit-line-clamp:2}.item>a{font-size:16px}
+  .item p{font-size:16px}.item>a{font-size:16px}
   .detail{grid-template-columns:1fr;gap:18px;padding:16px}.detail .pic{max-height:46vh;aspect-ratio:auto}.words{padding:0}
   .reach{justify-items:start}
 }

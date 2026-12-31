@@ -115,7 +115,28 @@ function drawProducts() {
   notice.hidden = !failed && products.length > 0;
   notice.querySelector("p").textContent = failed ? t("loadError") : t("empty");
   notice.querySelector("button").hidden = !failed;
+  updateArrows();
 }
+
+/* The product row scrolls sideways by swipe, trackpad, keyboard or the arrow buttons. */
+function updateArrows() {
+  const row = $("grid"), room = row.scrollWidth - row.clientWidth;
+  $("arrows").hidden = room < 8;
+  // aria-disabled, not disabled, so keyboard focus is not lost at either end.
+  $("prev").setAttribute("aria-disabled", String(row.scrollLeft < 8));
+  $("next").setAttribute("aria-disabled", String(row.scrollLeft > room - 8));
+}
+function slide(direction) {
+  const row = $("grid"), card = row.querySelector(".item");
+  if (!card) return;
+  const step = card.offsetWidth + parseFloat(getComputedStyle(row).columnGap);
+  const fit = Math.max(1, Math.floor(row.clientWidth / step));
+  row.scrollBy({ left: direction * step * fit, behavior: calm.matches ? "auto" : "smooth" });
+}
+$("prev").addEventListener("click", () => slide(-1));
+$("next").addEventListener("click", () => slide(1));
+$("grid").addEventListener("scroll", updateArrows, { passive: true });
+new ResizeObserver(updateArrows).observe($("grid"));
 function showDetail(p) {
   $("detailPic").replaceChildren(picture(p));
   $("detailName").textContent = inLang(p, "name"); $("detailText").textContent = inLang(p, "description");

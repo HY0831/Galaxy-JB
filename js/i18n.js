@@ -10,7 +10,7 @@ export const TEXT = {
     loadError: "The products did not load. Check your connection and try again.", retry: "Try again",
     contactTitle: "Seen something you like?", contactCopy: "Send us the product name on WhatsApp and we will reply with the details.",
     noOrders: "This site shows products only. We do not take orders or payments here.",
-    close: "Close", language: "Language", admin: "Owner sign in", details: "See details",
+    close: "Close", language: "Language", admin: "Owner sign in", details: "See details", prev: "Previous products", next: "More products",
     message: "Hi Galaxy, I would like to ask about your products.", messageItem: "Hi Galaxy, I would like to ask about {name}."
   },
   ms: {
@@ -23,7 +23,7 @@ export const TEXT = {
     loadError: "Produk tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.", retry: "Cuba lagi",
     contactTitle: "Ada yang anda suka?", contactCopy: "Hantar nama produk di WhatsApp dan kami akan balas dengan maklumatnya.",
     noOrders: "Laman ini untuk melihat produk sahaja. Kami tidak menerima pesanan atau bayaran di sini.",
-    close: "Tutup", language: "Bahasa", admin: "Log masuk pemilik", details: "Lihat butiran",
+    close: "Tutup", language: "Bahasa", admin: "Log masuk pemilik", details: "Lihat butiran", prev: "Produk sebelumnya", next: "Produk seterusnya",
     message: "Hai Galaxy, saya ingin bertanya tentang produk anda.", messageItem: "Hai Galaxy, saya ingin bertanya tentang {name}."
   },
   zh: {
@@ -36,7 +36,7 @@ export const TEXT = {
     loadError: "产品加载失败。请检查网络后重试。", retry: "重试",
     contactTitle: "有喜欢的产品吗？", contactCopy: "把产品名称发到 WhatsApp，我们会回复详细资料。",
     noOrders: "本网站仅供浏览产品，不接受订单或付款。",
-    close: "关闭", language: "语言", admin: "店主登录", details: "查看详情",
+    close: "关闭", language: "语言", admin: "店主登录", details: "查看详情", prev: "上一批产品", next: "更多产品",
     message: "您好 Galaxy，我想咨询你们的产品。", messageItem: "您好 Galaxy，我想咨询 {name}。"
   }
 };

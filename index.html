@@ -45,7 +45,13 @@
       </section>
 
       <section class="shop" id="products" aria-labelledby="shopTitle">
-        <h2 id="shopTitle" data-t="productsTitle">In the shop now</h2>
+        <div class="shop-head">
+          <h2 id="shopTitle" data-t="productsTitle">In the shop now</h2>
+          <div class="arrows" id="arrows" hidden>
+            <button type="button" id="prev" data-t-label="prev" aria-label="Previous products" aria-controls="grid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" id="next" data-t-label="next" aria-label="More products" aria-controls="grid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
         <ul class="grid" id="grid" aria-busy="true"></ul>
         <div class="notice" id="notice" hidden><p></p><button class="btn" type="button" hidden data-t="retry">Try again</button></div>
       </section>
