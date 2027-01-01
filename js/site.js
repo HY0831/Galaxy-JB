@@ -36,8 +36,7 @@ function setTheme(id) {
   $("sky").innerHTML = sky(theme.sky);
   $("street").innerHTML = Array.from({ length: 9 }, (_, i) =>
     `<div class="house">${house(i)}<button class="lamp" type="button" aria-pressed="false">${lamp(theme.lamp)}</button></div>`).join("");
-  closePlayer();
-  if (music.playing) music.start(theme.music, mediaUrl(settings.music_path));
+  if (music.playing) startTune();
   drawText();
 }
 const shownHouses = () => [...$("street").children].filter((h) => h.offsetParent);
@@ -156,7 +155,7 @@ $("notice").querySelector("button").addEventListener("click", getProducts);
 
 /* ---------- Text ---------- */
 function drawSound() {
-  const on = music.playing || !$("player").hidden;
+  const on = music.playing;
   $("sound").setAttribute("aria-pressed", String(on));
   $("soundText").textContent = t(on ? "soundOff" : "soundOn");
 }
@@ -175,27 +174,9 @@ document.querySelector(".langs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-lang]"); if (!b) return;
   lang = b.dataset.lang; memory.set("galaxy-language", lang); drawText();
 });
-const startTune = () => music.start(THEMES[themeId].music, mediaUrl(settings.music_path));
-/* Nothing is loaded from YouTube until a visitor presses the music button. */
-function openPlayer({ id, title }) {
-  const frame = document.createElement("iframe");
-  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
-  frame.title = title; frame.allow = "autoplay; encrypted-media; picture-in-picture";
-  frame.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube refuses to play without it
-  $("playerTitle").textContent = title; $("onYouTube").href = `https://www.youtube.com/watch?v=${id}`;
-  $("screen").replaceChildren(frame); $("player").hidden = false;
-}
-function closePlayer() { $("screen").replaceChildren(); $("player").hidden = true; }
-$("sound").addEventListener("click", () => {
-  const { video } = THEMES[themeId];
-  if (music.playing) music.stop();
-  else if (!$("player").hidden) closePlayer();
-  else if (video && !settings.music_path) openPlayer(video); // the owner's own recording comes first
-  else startTune();
-  drawSound();
-});
-$("playerClose").addEventListener("click", () => { closePlayer(); drawSound(); $("sound").focus(); });
-$("ownTune").addEventListener("click", () => { closePlayer(); startTune(); drawSound(); $("sound").focus(); });
+/* The owner's recording for this festival, else the one for all designs, else the built-in tune. */
+function startTune() { music.start(THEMES[themeId].music, mediaUrl(settings.music?.[themeId] || settings.music_path)); }
+$("sound").addEventListener("click", () => { if (music.playing) music.stop(); else startTune(); drawSound(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && music.playing) { music.stop(); drawSound(); } });
 
 /* ---------- Demo bar ---------- */

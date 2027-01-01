@@ -16,7 +16,7 @@ On Automatic, the design follows the date in Malaysia. When two festivals overla
 
 ## Music
 
-Music starts only when a visitor presses the button. On the Chinese New Year design it opens 恭喜发财 by Andy Lau in YouTube's own player, from the label-supplied "Andy Lau - Topic" channel; no copy of the song is kept here. To change it, edit `video` in `js/themes.js`. A recording uploaded on the admin page plays instead on every design.
+Music starts only when a visitor presses the button. On the admin page, Music lets the owner upload an MP3 or M4A for each festival, or one for all designs. A festival without one plays the built-in tune.
 
 The built-in tunes are played by the browser and were written for this site, apart from "Jingle Bells" (1857, public domain). Upload a recording only with a licence that covers public use on a website.
 

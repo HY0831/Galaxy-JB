@@ -31,7 +31,7 @@ async function enter() {
   if (!(await admin.isAdmin())) { await admin.signOut(); return showGate("This login works, but it does not have access to the website admin."); }
   [products, settings] = await Promise.all([admin.products(), admin.settings()]);
   $("gate").hidden = true; $("app").hidden = false;
-  drawList(); drawThemes(); drawDates(); drawShop(); route();
+  drawList(); drawThemes(); drawDates(); drawSongs(); drawShop(); route();
 }
 const start = () => enter().catch((e) => showGate(reason(e)));
 $("login").addEventListener("submit", (e) => {
@@ -51,7 +51,7 @@ admin.onRecovery(() => { recovering = true; showGate("Choose a new password.", t
 $("logout").addEventListener("click", async () => { await admin.signOut(); location.reload(); });
 
 /* ---------- Tabs ---------- */
-const TABS = ["products", "festivals", "shop"];
+const TABS = ["products", "festivals", "music", "shop"];
 function route() {
   const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "products";
   for (const id of TABS) $(`tab-${id}`).hidden = id !== tab;
@@ -187,8 +187,6 @@ $("dates").addEventListener("submit", (e) => {
 /* ---------- Shop details ---------- */
 function drawShop() {
   $("whatsapp").value = `+${settings.whatsapp}`;
-  $("musicNow").textContent = settings.music_path ? "Now playing: your own recording." : "Now playing: 恭喜发财 by Andy Lau from YouTube on the Chinese New Year design, and the site's own tunes on the others.";
-  $("musicOff").hidden = !settings.music_path;
 }
 $("shop").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -197,23 +195,53 @@ $("shop").addEventListener("submit", (e) => {
   $("waMsg").textContent = "";
   attempt(e.submitter, async () => { await admin.saveSettings({ whatsapp }); settings.whatsapp = whatsapp; drawShop(); toast("Number saved"); });
 });
-async function setMusic(path) {
-  const old = settings.music_path;
-  await admin.saveSettings({ music_path: path }); settings.music_path = path; await admin.removeFile(old); drawShop();
+
+/* ---------- Music: one recording for each design, or one for all of them ---------- */
+const ALL = "all";
+const songPath = (id) => (id === ALL ? settings.music_path : settings.music[id]) || "";
+async function setSong(id, path) {
+  const old = songPath(id), change = id === ALL ? { music_path: path } : { music: { ...settings.music, [id]: path } };
+  if (id !== ALL && !path) delete change.music[id];
+  await admin.saveSettings(change); Object.assign(settings, change);
+  if (old) await admin.removeFile(old);
+  drawSongs();
 }
-$("musicFile").addEventListener("change", () => {
-  const input = $("musicFile"), file = input.files[0]; if (!file) return;
-  const m4a = /\.m4a$/i.test(file.name);
-  if (!m4a && !/\.mp3$/i.test(file.name)) return toast("Choose an MP3 or M4A file.", true);
-  if (file.size > 15 * 1024 * 1024) return toast("This file is over 15 MB. Choose a smaller one.", true);
-  toast("Uploading…");
-  attempt(input, async () => {
-    const path = await admin.upload(new Blob([file], { type: m4a ? "audio/mp4" : "audio/mpeg" }), "music", m4a ? "m4a" : "mp3");
-    try { await setMusic(path); } catch (err) { await admin.removeFile(path); throw err; }
-    toast("Recording saved");
-  }).finally(() => { input.value = ""; });
+function drawSongs() {
+  $("songs").replaceChildren(...[ALL, ...Object.keys(THEMES)].map((id) => {
+    const name = id === ALL ? "All designs" : THEMES[id].name.en, path = songPath(id), li = el("li"), info = el("div"), row = el("div", "row");
+    info.append(el("b", "", name), el("small", "", path ? "Plays your recording" : id === ALL ? "No recording for all designs" : settings.music_path ? "Plays the recording for all designs" : "Plays the site's own tune"));
+    li.append(info);
+    if (path) { const a = el("audio"); a.controls = true; a.preload = "none"; a.src = mediaUrl(path); a.setAttribute("aria-label", `Your recording for ${name}`); li.append(a); }
+    const pick = el("label", "btn line", path ? "Replace" : "Upload MP3"), input = el("input", "file");
+    input.type = "file"; input.id = `song-${id}`; input.accept = ".mp3,.m4a,audio/mpeg,audio/mp4"; input.setAttribute("aria-label", `${path ? "Replace" : "Upload"} the recording for ${name}`);
+    pick.htmlFor = input.id; input.addEventListener("change", () => uploadSong(id, name, input, pick));
+    row.append(pick, input);
+    if (path) { const off = el("button", "text danger", "Remove"); off.type = "button"; off.setAttribute("aria-label", `Remove the recording for ${name}`); off.addEventListener("click", () => attempt(off, async () => { await setSong(id, ""); toast("Recording removed"); })); row.append(off); }
+    li.append(row); return li;
+  }));
+}
+/** Checks that the browser can play the file, so a broken or renamed file never reaches visitors. */
+const playable = (blob) => new Promise((done) => {
+  const a = new Audio(), url = URL.createObjectURL(blob), end = (ok) => { clearTimeout(timer); URL.revokeObjectURL(url); done(ok); };
+  const timer = setTimeout(() => end(false), 10000);
+  a.onloadedmetadata = () => end(true); a.onerror = () => end(false); a.src = url;
 });
-$("musicOff").addEventListener("click", (e) => attempt(e.target, async () => { await setMusic(""); toast("Recording removed"); }));
+function uploadSong(id, name, input, label) {
+  const file = input.files[0]; if (!file) return;
+  const m4a = /\.m4a$/i.test(file.name), stop = (text) => { input.value = ""; toast(text, true); };
+  if (!m4a && !/\.mp3$/i.test(file.name)) return stop("Choose an MP3 or M4A file.");
+  if (file.size > 15 * 1024 * 1024) return stop("This file is over 15 MB. Choose a smaller one.");
+  label.textContent = "Uploading…";
+  attempt(input, async () => {
+    try {
+      const blob = new Blob([file], { type: m4a ? "audio/mp4" : "audio/mpeg" });
+      if (!(await playable(blob))) throw new Error("This file could not be played. Try exporting it as an MP3 again.");
+      const path = await admin.upload(blob, "music", m4a ? "m4a" : "mp3");
+      try { await setSong(id, path); } catch (err) { await admin.removeFile(path); throw err; }
+      toast(`Recording saved for ${name}`);
+    } catch (err) { drawSongs(); throw err; }
+  });
+}
 
 applyColors(document.documentElement, "everyday");
 if (DEMO) $("logout").hidden = true;
