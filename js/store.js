@@ -4,7 +4,7 @@
 import { SUPABASE_URL, SUPABASE_KEY, DEFAULT_WHATSAPP } from "./config.js";
 
 export const DEMO = document.documentElement.hasAttribute("data-demo") || new URLSearchParams(location.search).has("demo");
-export const DEFAULT_SETTINGS = { theme: "auto", whatsapp: DEFAULT_WHATSAPP, festival_dates: {}, music_path: "", music: {} };
+export const DEFAULT_SETTINGS = { theme: "auto", whatsapp: DEFAULT_WHATSAPP, festival_dates: {}, music_path: "", music: {}, music_options: {} };
 const BUCKET = "site-media";
 
 export const mediaUrl = (path) => !path ? "" : path.startsWith("data:") ? path
@@ -32,7 +32,7 @@ async function rest(path) {
 }
 export async function loadSettings() {
   if (DEMO) return demo.settings;
-  const [row] = await rest("site_settings?select=theme,whatsapp,festival_dates,music_path,music&id=eq.1");
+  const [row] = await rest("site_settings?select=theme,whatsapp,festival_dates,music_path,music,music_options&id=eq.1");
   return { ...DEFAULT_SETTINGS, ...row };
 }
 export async function loadProducts() {
@@ -67,7 +67,7 @@ function liveAdmin() {
     async products() { return ok(await db.from("site_products").select("*").order("sort").order("created_at")); },
     async saveProduct({ id, ...row }) { return one(id ? await db.from("site_products").update(row).eq("id", id).select() : await db.from("site_products").insert(row).select()); },
     async deleteProduct(id) { one(await db.from("site_products").delete().eq("id", id).select()); },
-    async settings() { return { ...DEFAULT_SETTINGS, ...one(await db.from("site_settings").select("theme,whatsapp,festival_dates,music_path,music").eq("id", 1)) }; },
+    async settings() { return { ...DEFAULT_SETTINGS, ...one(await db.from("site_settings").select("theme,whatsapp,festival_dates,music_path,music,music_options").eq("id", 1)) }; },
     async saveSettings(s) { one(await db.from("site_settings").update(s).eq("id", 1).select()); },
     async upload(blob, folder, ext) { const path = `${folder}/${crypto.randomUUID()}.${ext}`; ok(await db.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: "31536000" })); return path; },
     async removeFile(path) { if (path) await db.storage.from(BUCKET).remove([path]); }

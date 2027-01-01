@@ -11,7 +11,7 @@ const memory = {
 };
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const params = new URLSearchParams(location.search);
-const music = new Music();
+const music = new Music(() => drawSound());
 
 let lang = LANGS.includes(memory.get("galaxy-language")) ? memory.get("galaxy-language") : "en";
 let settings = { ...DEFAULT_SETTINGS };
@@ -175,9 +175,42 @@ document.querySelector(".langs").addEventListener("click", (e) => {
   lang = b.dataset.lang; memory.set("galaxy-language", lang); drawText();
 });
 /* The owner's recording for this festival, else the one for all designs, else the built-in tune. */
-function startTune() { music.start(THEMES[themeId].music, mediaUrl(settings.music?.[themeId] || settings.music_path)); }
-$("sound").addEventListener("click", () => { if (music.playing) music.stop(); else startTune(); drawSound(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden && music.playing) { music.stop(); drawSound(); } });
+function startTune() {
+  const own = settings.music?.[themeId], path = own || settings.music_path;
+  return music.start(THEMES[themeId].music, mediaUrl(path), path ? settings.music_options?.songs?.[own ? themeId : "all"] : undefined);
+}
+
+/* Music starts by itself when the owner wants that. Most browsers refuse sound until the
+   visitor's first tap, click or key press, so a refused start is tried again at that moment.
+   A visitor who stops the music is left in peace for the rest of the visit. */
+const quiet = { get on() { try { return sessionStorage.getItem("galaxy-quiet") === "1"; } catch { return false; } }, set on(v) { try { sessionStorage.setItem("galaxy-quiet", v ? "1" : ""); } catch { /* private browsing */ } } };
+const FIRST_TOUCH = ["touchend", "click", "keydown"];
+let waiting = false;
+function waitForTouch(on) {
+  waiting = on;
+  for (const type of FIRST_TOUCH) (on ? document.addEventListener : document.removeEventListener).call(document, type, onTouch, true);
+}
+const onTouch = (event) => { if (!event.target.closest?.("#sound")) autoStart(); };
+async function autoStart() {
+  if (music.playing || document.hidden) return;
+  if (await startTune()) waitForTouch(false);
+  drawSound();
+}
+function autoplay() {
+  if (settings.music_options?.autoplay === false || quiet.on || music.playing) return;
+  waitForTouch(true); autoStart();
+}
+$("sound").addEventListener("click", async () => {
+  waitForTouch(false);
+  if (music.playing) { music.stop(); quiet.on = true; } else { quiet.on = false; const started = startTune(); drawSound(); await started; }
+  drawSound();
+});
+/* Quiet while the page is out of sight, then carries on from the same place. */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (music.playing) music.pause(); }
+  else if (music.playing) music.resume().catch(() => { music.stop(); drawSound(); });
+  else if (waiting) autoStart();
+});
 
 /* ---------- Demo bar ---------- */
 function demoBar() {
@@ -198,4 +231,4 @@ getProducts();
 loadSettings().then((fresh) => {
   settings = fresh; if (!DEMO) memory.set("galaxy-settings", JSON.stringify(fresh));
   setTheme(resolveTheme(settings, preview)); drawText();
-}).catch(() => { /* keep the saved or default settings */ });
+}).catch(() => { /* keep the saved or default settings */ }).then(autoplay);
