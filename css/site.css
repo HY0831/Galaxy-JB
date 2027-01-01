@@ -90,13 +90,26 @@ h2{font-size:clamp(32px,4vw,52px);line-height:1.08}
 .foot{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;padding:28px max(var(--gut),calc(50vw - 644px));font-size:16px}
 .foot a{padding:10px 0;text-underline-offset:4px}
 
-dialog{width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:14px;background:var(--page);color:var(--ink)}
+/* The whole window scrolls, so long details run on down the page and are never cut off. */
+dialog{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:24px 12px;border:0;background:none;color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:color-mix(in srgb,var(--sky1) 80%,transparent)}
-.x{position:absolute;right:12px;top:12px;z-index:1;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--ink);color:var(--page);font-weight:500}
-.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;padding:28px}
-.words{align-self:center;padding-top:36px}
+.sheet{position:relative;width:min(920px,100%);margin:auto;border-radius:14px;background:var(--page)}
+.x{position:sticky;display:block;top:0;margin:12px 12px -56px auto;z-index:1;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--ink);color:var(--page);font-weight:500}
+.detail{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;padding:28px}
+.detail:has(>[hidden]){grid-template-columns:minmax(0,1fr)}
+.words{padding-top:36px}
 .words h2{font-size:clamp(28px,3.4vw,42px);overflow-wrap:anywhere}
 .words p{margin:14px 0 26px;white-space:pre-line;overflow-wrap:anywhere}
+
+/* YouTube player. It must stay visible, uncovered and at least 200px tall while it plays. */
+.player{position:fixed;right:16px;bottom:16px;z-index:6;width:min(380px,calc(100vw - 32px));border-radius:12px;overflow:hidden;background:var(--ink);color:var(--page);box-shadow:0 10px 36px rgb(0 0 0/.35)}
+.has-demo .player{bottom:120px}
+.player-head,.player-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 6px 2px 14px;font-size:16px}
+.player-foot{padding-right:14px;flex-wrap:wrap;gap:0 12px}
+.player button,.player a{min-height:44px;display:inline-flex;align-items:center;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+.player .x-small{padding:0 10px}
+.player :focus-visible{outline-color:var(--page)}
+.screen iframe{display:block;width:100%;height:214px;border:0;background:#000}
 
 /* Try-out bar, demo mode only */
 .demo{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px var(--gut);background:var(--ink);color:var(--page);font-size:16px}
