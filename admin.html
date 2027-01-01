@@ -31,7 +31,7 @@
     <div id="app" hidden>
       <header class="bar">
         <strong>Galaxy admin</strong>
-        <nav aria-label="Admin sections"><a href="#products">Products</a><a href="#festivals">Festivals</a><a href="#shop">Shop details</a></nav>
+        <nav aria-label="Admin sections"><a href="#products">Products</a><a href="#festivals">Festivals</a><a href="#music">Music</a><a href="#shop">Shop details</a></nav>
         <span class="side"><a id="view" href="./index.html">View website</a><button class="text" id="logout" type="button">Sign out</button></span>
       </header>
       <p class="toast" id="toast" role="status"></p>
@@ -52,15 +52,17 @@
             <div id="dateGrid"></div><button class="btn">Save dates</button></form>
         </section>
 
+        <section id="tab-music" hidden>
+          <h1>Music</h1>
+          <p class="sub">Upload an MP3 or M4A for any festival, up to 15 MB. It plays when a visitor presses Play music on that design. Designs without a recording play the site's own tune. Use only songs you have permission to play on a public website.</p>
+          <ul id="songs"></ul>
+        </section>
+
         <section id="tab-shop" hidden>
           <h1>Shop details</h1>
           <form id="shop"><label for="whatsapp">WhatsApp number, starting with the country code</label>
             <input id="whatsapp" inputmode="numeric" autocomplete="tel" required /><p class="msg" id="waMsg" role="alert"></p>
             <button class="btn">Save number</button></form>
-          <h2>Music</h2>
-          <p class="sub">Visitors press a button to hear music. The site has its own festive tunes. To play a recording instead, upload an MP3 or M4A that you have a licence to use on a public website.</p>
-          <p id="musicNow"></p>
-          <div class="row"><label class="btn line" for="musicFile">Upload recording</label><input class="file" id="musicFile" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" /><button class="text danger" id="musicOff" type="button">Remove recording</button></div>
         </section>
       </main>
     </div>

@@ -8,8 +8,6 @@
 // dates:  first day of the festival, YYYY-MM-DD. Moon-based dates need adding
 //         each year, here or on the admin page. `yearly` dates never move.
 // before / after: how many days the theme shows around that date.
-// video:  optional song, played in YouTube's own visible player when a visitor
-//         presses the music button. Use only an upload from the artist or label.
 
 export const THEMES = {
   everyday: {
@@ -41,8 +39,6 @@ export const THEMES = {
     wish: { en: "Gong xi fa cai. May good fortune find your door.", ms: "Gong xi fa cai. Semoga tuah mengetuk pintu anda.", zh: "福到门前，万事如意，年年有余。" },
     dates: ["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23"], before: 30, after: 14,
     lamp: "lantern", sky: "fireworks", effect: "fireworks", music: "cny",
-    // From "Andy Lau - Topic", the channel YouTube builds from recordings the label supplies.
-    video: { id: "8pifUrKaQQI", title: "恭喜发财 · 刘德华 Andy Lau" },
     colors: { sky1: "#6d0a1c", sky2: "#c0272b", sky3: "#f98f4e", page: "#ffe9e4", ink: "#43080f", accent: "#b3121f", glow: "#ffcf52", wall1: "#ffd9c4", wall2: "#e8553c", wall3: "#f3b13c", trim: "#7a0f1c" }
   },
   raya: {

@@ -37,6 +37,10 @@ input:focus,textarea:focus{border-color:var(--accent)}
 #list .none{display:block;padding:32px 0;font-size:20px}
 .thumb{width:72px;height:90px;border-radius:6px;object-fit:cover;background:var(--soft);display:block}
 #list b{font-weight:650;font-size:19px;overflow-wrap:anywhere}#list small{display:block;font-size:16px}
+#songs{list-style:none;margin:24px 0 0;padding:0}
+#songs li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px) auto;gap:8px 20px;align-items:center;min-height:76px;padding:12px 0;border-bottom:1px solid var(--rule)}
+#songs b{font-weight:650;font-size:19px}#songs small{display:block;font-size:16px}
+#songs audio{width:100%;height:44px;grid-column:2}#songs .row{grid-column:3;margin:0;justify-content:flex-end}
 .ops{display:flex;flex-wrap:wrap;justify-content:flex-end}
 fieldset{border:0;margin:28px 0 0;padding:0}legend{font-family:"Tilt Warp",system-ui,sans-serif;font-size:26px;padding:0}
 #themeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:16px}
@@ -57,5 +61,5 @@ dialog::backdrop{background:rgb(15 40 54/.7)}dialog h2{margin:0}
 .check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--accent)}
 details{margin-top:16px}summary{min-height:44px;display:list-item;padding:10px 0;color:var(--accent);font-weight:500;cursor:pointer}
 @media(max-width:640px){.cols{grid-template-columns:1fr}.bar{padding:8px 12px}.bar nav{order:3;width:100%;justify-content:space-between}.bar strong{margin-right:auto}
-  #list li{grid-template-columns:72px 1fr}.ops{grid-column:1/-1;justify-content:flex-start}#themeGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#preview{max-width:180px}}
+  #songs li{grid-template-columns:1fr}#songs audio,#songs .row{grid-column:1;justify-content:flex-start}.bar nav a{padding:0 6px}#list li{grid-template-columns:72px 1fr}.ops{grid-column:1/-1;justify-content:flex-start}#themeGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#preview{max-width:180px}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:background-color .15s}}

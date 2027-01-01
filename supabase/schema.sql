@@ -28,7 +28,9 @@ create table public.site_settings (
   theme text not null default 'auto' check (char_length(theme) <= 30),
   whatsapp text not null default '60187911077' check (whatsapp ~ '^[0-9]{8,15}$'),
   festival_dates jsonb not null default '{}'::jsonb check (jsonb_typeof(festival_dates) = 'object'),
-  music_path text not null default '' check (char_length(music_path) <= 200)
+  -- music_path is the recording for all designs; music holds one path per festival.
+  music_path text not null default '' check (char_length(music_path) <= 200),
+  music jsonb not null default '{}'::jsonb check (jsonb_typeof(music) = 'object' and length(music::text) <= 4000)
 );
 insert into public.site_settings (id) values (1);
 
