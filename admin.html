@@ -54,7 +54,10 @@
 
         <section id="tab-music" hidden>
           <h1>Music</h1>
-          <p class="sub">Upload an MP3 or M4A for any festival, up to 15 MB. It plays when a visitor presses Play music on that design. Designs without a recording play the site's own tune. Use only songs you have permission to play on a public website.</p>
+          <label class="check"><input type="checkbox" id="autoplay" aria-describedby="autoplayNote" /> Play music automatically when someone opens the website</label>
+          <p class="sub" id="autoplayNote">Many browsers block sound until the visitor first taps, clicks or presses a key. The music then starts at that moment. Visitors can always stop it.</p>
+          <h2>Songs</h2>
+          <p class="sub">Upload an MP3 or M4A for any festival, up to 15 MB. Designs without a recording play the site's own tune. Use only songs you have permission to play on a public website.</p>
           <ul id="songs"></ul>
         </section>
 

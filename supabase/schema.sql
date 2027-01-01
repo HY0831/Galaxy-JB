@@ -30,7 +30,9 @@ create table public.site_settings (
   festival_dates jsonb not null default '{}'::jsonb check (jsonb_typeof(festival_dates) = 'object'),
   -- music_path is the recording for all designs; music holds one path per festival.
   music_path text not null default '' check (char_length(music_path) <= 200),
-  music jsonb not null default '{}'::jsonb check (jsonb_typeof(music) = 'object' and length(music::text) <= 4000)
+  music jsonb not null default '{}'::jsonb check (jsonb_typeof(music) = 'object' and length(music::text) <= 4000),
+  -- { autoplay: bool, songs: { <festival or all>: { from, to, loop } } }, times in seconds.
+  music_options jsonb not null default '{}'::jsonb check (jsonb_typeof(music_options) = 'object' and length(music_options::text) <= 4000)
 );
 insert into public.site_settings (id) values (1);
 

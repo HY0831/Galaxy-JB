@@ -16,7 +16,7 @@ On Automatic, the design follows the date in Malaysia. When two festivals overla
 
 ## Music
 
-Music starts only when a visitor presses the button. On the admin page, Music lets the owner upload an MP3 or M4A for each festival, or one for all designs. A festival without one plays the built-in tune.
+Music starts by itself when the page opens, unless the owner turns that off on the admin page. Most browsers refuse sound until the visitor first taps, clicks or presses a key, so it then starts at that moment. On the admin page, Music lets the owner upload an MP3 or M4A for each festival, or one for all designs. A festival without one plays the built-in tune. Each recording can have a start and end time, and can loop or play once.
 
 The built-in tunes are played by the browser and were written for this site, apart from "Jingle Bells" (1857, public domain). Upload a recording only with a licence that covers public use on a website.
 

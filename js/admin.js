@@ -199,27 +199,84 @@ $("shop").addEventListener("submit", (e) => {
 /* ---------- Music: one recording for each design, or one for all of them ---------- */
 const ALL = "all";
 const songPath = (id) => (id === ALL ? settings.music_path : settings.music[id]) || "";
+const songOptions = (id) => settings.music_options.songs?.[id] || {};
 async function setSong(id, path) {
   const old = songPath(id), change = id === ALL ? { music_path: path } : { music: { ...settings.music, [id]: path } };
   if (id !== ALL && !path) delete change.music[id];
+  // A new file has a new length, so the old start and end no longer fit. Loop or once stays.
+  const songs = { ...settings.music_options.songs }, { loop = true } = songOptions(id);
+  if (path) songs[id] = { loop }; else delete songs[id];
+  change.music_options = { ...settings.music_options, songs };
   await admin.saveSettings(change); Object.assign(settings, change);
   if (old) await admin.removeFile(old);
   drawSongs();
 }
 function drawSongs() {
+  $("autoplay").checked = settings.music_options.autoplay !== false;
   $("songs").replaceChildren(...[ALL, ...Object.keys(THEMES)].map((id) => {
     const name = id === ALL ? "All designs" : THEMES[id].name.en, path = songPath(id), li = el("li"), info = el("div"), row = el("div", "row");
     info.append(el("b", "", name), el("small", "", path ? "Plays your recording" : id === ALL ? "No recording for all designs" : settings.music_path ? "Plays the recording for all designs" : "Plays the site's own tune"));
     li.append(info);
-    if (path) { const a = el("audio"); a.controls = true; a.preload = "none"; a.src = mediaUrl(path); a.setAttribute("aria-label", `Your recording for ${name}`); li.append(a); }
+    if (path) { const a = el("audio"); a.controls = true; a.preload = "metadata"; a.src = mediaUrl(path); a.setAttribute("aria-label", `Your recording for ${name}`); li.append(a); }
     const pick = el("label", "btn line", path ? "Replace" : "Upload MP3"), input = el("input", "file");
     input.type = "file"; input.id = `song-${id}`; input.accept = ".mp3,.m4a,audio/mpeg,audio/mp4"; input.setAttribute("aria-label", `${path ? "Replace" : "Upload"} the recording for ${name}`);
     pick.htmlFor = input.id; input.addEventListener("change", () => uploadSong(id, name, input, pick));
     row.append(pick, input);
     if (path) { const off = el("button", "text danger", "Remove"); off.type = "button"; off.setAttribute("aria-label", `Remove the recording for ${name}`); off.addEventListener("click", () => attempt(off, async () => { await setSong(id, ""); toast("Recording removed"); })); row.append(off); }
-    li.append(row); return li;
+    li.append(row); if (path) li.append(trimmer(id, name, li.querySelector("audio"))); return li;
   }));
 }
+/* Times are typed as minutes:seconds, such as 1:05, or as plain seconds. */
+const showTime = (s) => { const t = Math.round(s * 10) / 10, sec = Math.round((t % 60) * 10) / 10; return `${Math.floor(t / 60)}:${sec < 10 ? "0" : ""}${sec}`; };
+const readTime = (text) => { const m = /^(?:(\d{1,3}):)?(\d{1,4}(?:\.\d)?)$/.exec(text.trim()); return !m || (m[1] && m[2] >= 60) ? NaN : Number(m[1] || 0) * 60 + Number(m[2]); };
+
+/** The part of a recording to play, and whether it repeats. */
+function trimmer(id, name, audio) {
+  const saved = songOptions(id), form = el("form", "trim"), msg = el("p", "msg"), length = () => (Number.isFinite(audio.duration) ? audio.duration : 0);
+  form.noValidate = true; msg.setAttribute("role", "alert"); msg.id = `trim-msg-${id}`;
+  const time = (key, text, value) => {
+    const box = el("div"), label = el("label", "", text), line = el("div", "time"), input = el("input"), here = el("button", "text", "Use player position");
+    input.id = `${key}-${id}`; label.htmlFor = input.id; input.value = value; input.autocomplete = "off"; input.setAttribute("aria-describedby", msg.id);
+    here.type = "button"; here.setAttribute("aria-label", `${text}: use player position, ${name}`);
+    here.addEventListener("click", () => { input.value = showTime(audio.currentTime); msg.textContent = ""; });
+    line.append(input, here); box.append(label, line); form.append(box); return input;
+  };
+  const from = time("from", "Start at", showTime(saved.from || 0)), to = time("to", "End at", saved.to ? showTime(saved.to) : "");
+  to.placeholder = "End"; const fillEnd = () => { if (length()) to.placeholder = showTime(length()); }; fillEnd(); audio.addEventListener("loadedmetadata", fillEnd);
+  const box = el("div"), label = el("label", "", "When it ends"), loop = el("select");
+  loop.id = `loop-${id}`; label.htmlFor = loop.id; loop.append(new Option("Loop", "loop"), new Option("Play once", "once")); loop.value = saved.loop === false ? "once" : "loop"; box.append(label, loop);
+  const read = () => {
+    const a = from.value.trim() ? readTime(from.value) : 0; let b = to.value.trim() ? readTime(to.value) : 0;
+    const bad = Number.isNaN(a) || Number.isNaN(b) ? "Type the time as minutes and seconds, such as 1:05."
+      : length() && a >= length() ? `This song is ${showTime(length())} long. Start earlier.`
+      : to.value.trim() && b - a < 1 ? "The end must be at least 1 second after the start." : "";
+    msg.textContent = bad; if (bad) return null;
+    if (length() && b >= length()) b = 0; // the song's own end
+    return { from: a, to: b, loop: loop.value === "loop" };
+  };
+  let stopAt = 0;
+  audio.addEventListener("timeupdate", () => { if (stopAt && audio.currentTime >= stopAt) { stopAt = 0; audio.pause(); } });
+  const listen = el("button", "btn line", "Play this part"), save = el("button", "btn", "Save"); listen.type = "button";
+  listen.setAttribute("aria-label", `Play this part, ${name}`); save.setAttribute("aria-label", `Save the length and loop for ${name}`);
+  listen.addEventListener("click", () => { const o = read(); if (!o) return; stopAt = o.to; audio.currentTime = o.from; audio.play().catch((e) => toast(reason(e), true)); });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); const o = read(); if (!o) return;
+    attempt(save, async () => {
+      const change = { music_options: { ...settings.music_options, songs: { ...settings.music_options.songs, [id]: o } } };
+      await admin.saveSettings(change); Object.assign(settings, change);
+      const end = o.to || length();
+      toast(`Saved. ${name} plays ${end ? `${showTime(end - o.from)}, ` : ""}${o.loop ? "on a loop" : "once"}.`);
+    });
+  });
+  form.append(box, listen, save, msg); return form;
+}
+$("autoplay").addEventListener("change", (e) => {
+  const on = e.target.checked, change = { music_options: { ...settings.music_options, autoplay: on } };
+  attempt(e.target, async () => {
+    try { await admin.saveSettings(change); } catch (err) { e.target.checked = !on; throw err; }
+    Object.assign(settings, change); toast(on ? "Music starts automatically" : "Music waits for the visitor to press Play music");
+  });
+});
 /** Checks that the browser can play the file, so a broken or renamed file never reaches visitors. */
 const playable = (blob) => new Promise((done) => {
   const a = new Audio(), url = URL.createObjectURL(blob), end = (ok) => { clearTimeout(timer); URL.revokeObjectURL(url); done(ok); };

@@ -41,6 +41,10 @@ input:focus,textarea:focus{border-color:var(--accent)}
 #songs li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px) auto;gap:8px 20px;align-items:center;min-height:76px;padding:12px 0;border-bottom:1px solid var(--rule)}
 #songs b{font-weight:650;font-size:19px}#songs small{display:block;font-size:16px}
 #songs audio{width:100%;height:44px;grid-column:2}#songs .row{grid-column:3;margin:0;justify-content:flex-end}
+.trim{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;padding:4px 16px 16px;border-radius:8px;background:var(--soft)}
+.trim label{margin:8px 0 4px}#songs .trim input{width:96px}.trim .time{display:flex;align-items:center;gap:4px}
+.trim select{min-height:48px;padding:10px 12px;border:2px solid var(--rule);border-radius:8px;background:#fff}
+.trim .msg{flex-basis:100%;margin:0}.trim .msg:not(:empty){margin:4px 0 0}
 .ops{display:flex;flex-wrap:wrap;justify-content:flex-end}
 fieldset{border:0;margin:28px 0 0;padding:0}legend{font-family:"Tilt Warp",system-ui,sans-serif;font-size:26px;padding:0}
 #themeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:16px}

@@ -61,25 +61,51 @@ export function scheduleTune(ctx, out, id, start, cache = {}) {
   return t - start;
 }
 
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
 export class Music {
-  constructor() { this.playing = false; }
-  async start(id, fileUrl = "") {
+  constructor(onEnd = () => {}) { this.playing = false; this.onEnd = onEnd; }
+  /**
+   * Plays a recording, or the built-in tune when there is none or it fails.
+   * from and to are seconds in the recording; to = 0 means its end.
+   * Resolves to false when the browser refuses sound before the visitor's first tap.
+   */
+  async start(id, fileUrl = "", { from = 0, to = 0, loop = true } = {}) {
     this.stop();
+    const run = (this.run = {});
     this.playing = true;
     if (fileUrl) {
-      this.audio = new Audio(fileUrl); this.audio.loop = true; this.audio.volume = 0.6;
-      try { await this.audio.play(); return; } catch { this.audio = null; if (!this.playing) return; }
+      const audio = (this.audio = new Audio(fileUrl)), whole = !from && !(to > from);
+      audio.volume = 0.6; audio.loop = loop && whole;
+      const finish = () => {
+        if (this.run !== run) return;
+        if (!loop) { this.stop(); this.onEnd(); return; }
+        audio.currentTime = from; audio.play().catch(() => {});
+      };
+      if (from) audio.addEventListener("loadedmetadata", () => { if (from < audio.duration) audio.currentTime = from; }, { once: true });
+      if (to > from) audio.addEventListener("timeupdate", () => { if (audio.currentTime >= to) finish(); });
+      audio.addEventListener("ended", finish);
+      try { await audio.play(); return true; } catch (err) {
+        if (this.run !== run || err.name === "AbortError") return true; // stopped or paused while loading
+        if (err.name === "NotAllowedError") { this.stop(); return false; }
+        this.audio = null;
+      }
     }
     const ctx = (this.ctx = new (window.AudioContext || window.webkitAudioContext)());
-    ctx.resume();
+    await Promise.race([ctx.resume(), wait(1000)]);
+    if (this.run !== run) return true;
+    if (ctx.state !== "running") { this.stop(); return false; }
     const out = ctx.createGain(); out.gain.value = 1.1;
     const limiter = ctx.createDynamicsCompressor(); out.connect(limiter); limiter.connect(ctx.destination);
     const cache = {};
-    const loop = (at) => { const len = scheduleTune(ctx, out, id, at, cache); this.timer = setTimeout(() => loop(at + len), (at + len - ctx.currentTime - 0.5) * 1000); };
-    loop(ctx.currentTime + 0.08);
+    const pass = (at) => { const len = scheduleTune(ctx, out, id, at, cache); this.timer = setTimeout(() => pass(at + len), (at + len - ctx.currentTime - 0.5) * 1000); };
+    pass(ctx.currentTime + 0.08);
+    return true;
   }
+  pause() { this.audio?.pause(); this.ctx?.suspend(); }
+  async resume() { await (this.audio ? this.audio.play() : this.ctx?.resume()); }
   stop() {
-    this.playing = false; clearTimeout(this.timer);
+    this.playing = false; this.run = null; clearTimeout(this.timer);
     this.audio?.pause(); this.audio = null; this.ctx?.close(); this.ctx = null;
   }
 }
