@@ -118,6 +118,10 @@ $("product").addEventListener("submit", (e) => {
   e.preventDefault();
   const row = Object.fromEntries(FIELDS.map((f) => [f, $(`p-${f}`).value.trim()]));
   if (!row.name) { $("editMsg").textContent = "Give the product a name."; $("p-name").focus(); return; }
+  for (const box of $("product").querySelectorAll("[data-max]")) {
+    const over = box.value.trim().length - Number(box.dataset.max);
+    if (over > 0) { $("editMsg").textContent = `${document.querySelector(`label[for="${box.id}"]`).textContent} is ${over} characters too long. Nothing was cut; shorten it and save again.`; box.closest("details")?.setAttribute("open", ""); box.focus(); return; }
+  }
   row.visible = $("p-visible").checked;
   busy($("saveProduct"), async () => {
     const old = editing?.image_path;
@@ -183,7 +187,7 @@ $("dates").addEventListener("submit", (e) => {
 /* ---------- Shop details ---------- */
 function drawShop() {
   $("whatsapp").value = `+${settings.whatsapp}`;
-  $("musicNow").textContent = settings.music_path ? "Now playing: your own recording." : "Now playing: the site's own festive tunes.";
+  $("musicNow").textContent = settings.music_path ? "Now playing: your own recording." : "Now playing: 恭喜发财 by Andy Lau from YouTube on the Chinese New Year design, and the site's own tunes on the others.";
   $("musicOff").hidden = !settings.music_path;
 }
 $("shop").addEventListener("submit", (e) => {

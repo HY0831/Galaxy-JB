@@ -36,6 +36,7 @@ function setTheme(id) {
   $("sky").innerHTML = sky(theme.sky);
   $("street").innerHTML = Array.from({ length: 9 }, (_, i) =>
     `<div class="house">${house(i)}<button class="lamp" type="button" aria-pressed="false">${lamp(theme.lamp)}</button></div>`).join("");
+  closePlayer();
   if (music.playing) music.start(theme.music, mediaUrl(settings.music_path));
   drawText();
 }
@@ -139,11 +140,12 @@ $("grid").addEventListener("scroll", updateArrows, { passive: true });
 new ResizeObserver(updateArrows).observe($("grid"));
 function showDetail(p) {
   $("detailPic").replaceChildren(picture(p));
+  $("detailPic").hidden = !p.image_path && p.sample === undefined;
   $("detailName").textContent = inLang(p, "name"); $("detailText").textContent = inLang(p, "description");
   $("detailAsk").href = waLink(t("messageItem", { name: inLang(p, "name") }));
-  $("detail").showModal();
+  $("detail").showModal(); $("detail").scrollTop = 0;
 }
-$("detail").addEventListener("click", (e) => { if (e.target === $("detail") || e.target.closest(".x")) $("detail").close(); });
+$("detail").addEventListener("click", (e) => { if (!e.target.closest(".sheet") || e.target.closest(".x")) $("detail").close(); });
 
 async function getProducts() {
   failed = false; products = null; drawProducts();
@@ -154,8 +156,9 @@ $("notice").querySelector("button").addEventListener("click", getProducts);
 
 /* ---------- Text ---------- */
 function drawSound() {
-  $("sound").setAttribute("aria-pressed", String(music.playing));
-  $("soundText").textContent = t(music.playing ? "soundOff" : "soundOn");
+  const on = music.playing || !$("player").hidden;
+  $("sound").setAttribute("aria-pressed", String(on));
+  $("soundText").textContent = t(on ? "soundOff" : "soundOn");
 }
 function drawText() {
   document.documentElement.lang = { en: "en", ms: "ms", zh: "zh-Hans" }[lang];
@@ -172,10 +175,27 @@ document.querySelector(".langs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-lang]"); if (!b) return;
   lang = b.dataset.lang; memory.set("galaxy-language", lang); drawText();
 });
+const startTune = () => music.start(THEMES[themeId].music, mediaUrl(settings.music_path));
+/* Nothing is loaded from YouTube until a visitor presses the music button. */
+function openPlayer({ id, title }) {
+  const frame = document.createElement("iframe");
+  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+  frame.title = title; frame.allow = "autoplay; encrypted-media; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube refuses to play without it
+  $("playerTitle").textContent = title; $("onYouTube").href = `https://www.youtube.com/watch?v=${id}`;
+  $("screen").replaceChildren(frame); $("player").hidden = false;
+}
+function closePlayer() { $("screen").replaceChildren(); $("player").hidden = true; }
 $("sound").addEventListener("click", () => {
-  if (music.playing) music.stop(); else music.start(THEMES[themeId].music, mediaUrl(settings.music_path));
+  const { video } = THEMES[themeId];
+  if (music.playing) music.stop();
+  else if (!$("player").hidden) closePlayer();
+  else if (video && !settings.music_path) openPlayer(video); // the owner's own recording comes first
+  else startTune();
   drawSound();
 });
+$("playerClose").addEventListener("click", () => { closePlayer(); drawSound(); $("sound").focus(); });
+$("ownTune").addEventListener("click", () => { closePlayer(); startTune(); drawSound(); $("sound").focus(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && music.playing) { music.stop(); drawSound(); } });
 
 /* ---------- Demo bar ---------- */

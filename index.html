@@ -73,11 +73,17 @@
       <a href="./admin.html" data-t="admin">Owner sign in</a>
     </footer>
 
+    <aside class="player" id="player" aria-labelledby="playerTitle" hidden>
+      <div class="player-head"><strong id="playerTitle"></strong><button class="x-small" id="playerClose" type="button" data-t="close">Close</button></div>
+      <div class="screen" id="screen"></div>
+      <div class="player-foot"><button type="button" id="ownTune" data-t="ownTune">Play the shop tune instead</button><a id="onYouTube" target="_blank" rel="noopener" data-t="onYouTube">Open in YouTube</a></div>
+    </aside>
+
     <dialog id="detail" aria-labelledby="detailName">
-      <button class="x" type="button" data-t="close">Close</button>
+      <div class="sheet"><button class="x" type="button" data-t="close">Close</button>
       <div class="detail"><div class="pic" id="detailPic"></div>
         <div class="words"><h2 id="detailName"></h2><p id="detailText"></p>
-          <a class="btn" id="detailAsk" target="_blank" rel="noopener" data-t="ask">Ask on WhatsApp</a></div></div>
+          <a class="btn" id="detailAsk" target="_blank" rel="noopener" data-t="ask">Ask on WhatsApp</a></div></div></div>
     </dialog>
 
     <script type="module" src="./js/site.js"></script>

@@ -73,14 +73,14 @@
             <label class="btn line" for="photo">Choose photo</label><input class="file" id="photo" type="file" accept="image/*" /></div>
           <div>
             <label for="p-name">Name</label><input id="p-name" name="name" maxlength="120" required />
-            <label for="p-description">Details</label><textarea id="p-description" name="description" rows="5" maxlength="2000"></textarea>
+            <label for="p-description">Details</label><textarea id="p-description" name="description" rows="5" data-max="20000"></textarea>
             <label class="check"><input type="checkbox" id="p-visible" name="visible" checked /> Show on the website</label>
           </div>
         </div>
         <details><summary>Add Malay and Chinese text (optional)</summary>
           <div class="cols">
-            <div><label for="p-name_ms">Name in Malay</label><input id="p-name_ms" name="name_ms" maxlength="120" lang="ms" /><label for="p-description_ms">Details in Malay</label><textarea id="p-description_ms" name="description_ms" rows="4" maxlength="2000" lang="ms"></textarea></div>
-            <div><label for="p-name_zh">Name in Chinese</label><input id="p-name_zh" name="name_zh" maxlength="120" lang="zh" /><label for="p-description_zh">Details in Chinese</label><textarea id="p-description_zh" name="description_zh" rows="4" maxlength="2000" lang="zh"></textarea></div>
+            <div><label for="p-name_ms">Name in Malay</label><input id="p-name_ms" name="name_ms" maxlength="120" lang="ms" /><label for="p-description_ms">Details in Malay</label><textarea id="p-description_ms" name="description_ms" rows="4" data-max="20000" lang="ms"></textarea></div>
+            <div><label for="p-name_zh">Name in Chinese</label><input id="p-name_zh" name="name_zh" maxlength="120" lang="zh" /><label for="p-description_zh">Details in Chinese</label><textarea id="p-description_zh" name="description_zh" rows="4" data-max="20000" lang="zh"></textarea></div>
           </div></details>
         <p class="msg" id="editMsg" role="alert"></p>
         <div class="row"><button class="btn" id="saveProduct">Save product</button><button class="text" type="button" id="cancel">Cancel</button></div>
